@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { MapPin, Search } from 'lucide-react';
+import { MapPin, Search, UserCircle, ClipboardCheck, Handshake, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -85,6 +84,56 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Why Choose Us */}
+      <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center">
+        <h2 className="text-3xl font-bold text-brand-dark mb-4">Why Choose Us</h2>
+        <p className="text-brand-gray text-sm md:text-base max-w-2xl mx-auto mb-16">
+          Elevating Your Home Buying Experience with Expertise, Integrity, and Unmatched Personalized Service
+        </p>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          <div className="bg-brand-tan rounded-2xl p-8 text-left shadow-sm">
+            <div className="bg-white w-12 h-12 rounded-lg flex items-center justify-center mb-6 text-brand-dark shadow-sm">
+              <MapPin size={24} />
+            </div>
+            <h3 className="text-lg font-bold text-brand-dark mb-3">Expert Guidance</h3>
+            <p className="text-brand-dark/80 text-sm leading-relaxed">
+              Benefit from our team's seasoned expertise for a smooth buying experience
+            </p>
+          </div>
+          
+          <div className="bg-brand-tan rounded-2xl p-8 text-left shadow-sm">
+            <div className="bg-white w-12 h-12 rounded-lg flex items-center justify-center mb-6 text-brand-dark shadow-sm">
+              <UserCircle size={24} />
+            </div>
+            <h3 className="text-lg font-bold text-brand-dark mb-3">Personalized Service</h3>
+            <p className="text-brand-dark/80 text-sm leading-relaxed">
+              Our services adapt to your unique needs, making your journey stress-free
+            </p>
+          </div>
+          
+          <div className="bg-brand-tan rounded-2xl p-8 text-left shadow-sm">
+            <div className="bg-white w-12 h-12 rounded-lg flex items-center justify-center mb-6 text-brand-dark shadow-sm">
+              <ClipboardCheck size={24} />
+            </div>
+            <h3 className="text-lg font-bold text-brand-dark mb-3">Transparent Process</h3>
+            <p className="text-brand-dark/80 text-sm leading-relaxed">
+              Stay informed with our clear and honest approach to buying your home
+            </p>
+          </div>
+          
+          <div className="bg-brand-tan rounded-2xl p-8 text-left shadow-sm">
+            <div className="bg-white w-12 h-12 rounded-lg flex items-center justify-center mb-6 text-brand-dark shadow-sm">
+              <Handshake size={24} />
+            </div>
+            <h3 className="text-lg font-bold text-brand-dark mb-3">Exceptional Support</h3>
+            <p className="text-brand-dark/80 text-sm leading-relaxed">
+              Providing peace of mind with our responsive and attentive customer service
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Popular Residences */}
       <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center mb-12 md:mb-16">
@@ -118,6 +167,55 @@ export default function Home() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="text-center mb-12 md:mb-16">
+          <h2 className="text-3xl font-bold text-brand-dark">What People Say<br/>About Ambey</h2>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-10">
+          {[
+            { name: "Sarah Nguyen", loc: "San Francisco", rating: 5.0, text: "Ambey truly cares about their clients. They listened to my needs and preferences and helped me find the perfect home. Their professionalism is unmatched." },
+            { name: "Michael Rodriguez", loc: "San Diego", rating: 4.5, text: "I had a fantastic experience working with Ambey. Their expertise and personalized service exceeded my expectations. I found my dream home quickly and smoothly." },
+            { name: "Emily Johnson", loc: "Los Angeles", rating: 5.0, text: "Ambey made my dream of owning a home a reality! Their team provided exceptional support and guided me through every step of the process. I couldn't be happier!" }
+          ].map((review, i) => (
+            <div key={i} className="bg-brand-tan rounded-2xl overflow-hidden shadow-sm">
+              <div className="h-40 bg-slate-200">
+                <img src={`https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=600`} alt="Interior" className="w-full h-full object-cover" />
+              </div>
+              <div className="p-6">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-brand-dark/20 overflow-hidden">
+                       <img src={`https://i.pravatar.cc/150?u=${i}`} alt={review.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-brand-dark text-sm">{review.name}</h4>
+                      <p className="text-xs text-brand-gray">{review.loc}</p>
+                    </div>
+                  </div>
+                  <div className="bg-white px-2 py-1 rounded text-xs font-bold text-brand-dark flex items-center gap-1 shadow-sm">
+                    <Star size={12} className="fill-[#F59E0B] text-[#F59E0B]" /> {review.rating.toFixed(1)}
+                  </div>
+                </div>
+                <p className="text-sm text-brand-dark/80 leading-relaxed">
+                  "{review.text}"
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex justify-center gap-4">
+          <button className="w-10 h-10 rounded-full bg-brand-dark text-white flex items-center justify-center hover:bg-brand-dark/90 transition-colors">
+            <ChevronLeft size={20} />
+          </button>
+          <button className="w-10 h-10 rounded-full bg-brand-dark text-white flex items-center justify-center hover:bg-brand-dark/90 transition-colors">
+            <ChevronRight size={20} />
+          </button>
         </div>
       </section>
 
