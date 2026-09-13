@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Building2, Map, Users, Settings, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Building2, Map, Users, Settings, LogOut, Menu } from 'lucide-react';
 import Logo from '../components/Logo';
 
 export default function AdminLayout() {
