@@ -1,18 +1,45 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { message } from 'antd';
 import Logo from '../../components/Logo';
+import { apiClient } from '../../api/client';
+import { API_ENDPOINTS } from '../../api/endpoints';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
+  const loginMutation = useMutation({
+    mutationFn: async () => {
+      // OAuth2 requires form data
+      const formData = new URLSearchParams();
+      formData.append('username', email);
+      formData.append('password', password);
+      
+      const response = await apiClient.post(API_ENDPOINTS.AUTH.LOGIN, formData, {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      });
+      return response.data;
+    },
+    onSuccess: (data) => {
+      localStorage.setItem('adminAuth', 'true');
+      localStorage.setItem('adminToken', data.access_token);
+      message.success('Logged in successfully');
+      navigate('/admin');
+    },
+    onError: () => {
+      message.error('Invalid email or password');
+    },
+  });
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock login
     if (email && password) {
-      localStorage.setItem('adminAuth', 'true');
-      navigate('/admin');
+      loginMutation.mutate();
     }
   };
 
@@ -72,9 +99,17 @@ export default function Login() {
             <div>
               <button
                 type="submit"
-                className="w-full bg-brand-dark hover:bg-brand-dark/90 text-white font-semibold py-3.5 rounded-lg transition-colors text-sm shadow-sm"
+                disabled={loginMutation.isPending}
+                className="w-full bg-brand-dark hover:bg-brand-dark/90 text-white font-semibold py-3.5 rounded-lg transition-colors text-sm shadow-sm disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center gap-2"
               >
-                Sign in
+                {loginMutation.isPending ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  'Sign in'
+                )}
               </button>
             </div>
           </form>

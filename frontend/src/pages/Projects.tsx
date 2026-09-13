@@ -1,26 +1,41 @@
 import { Link } from 'react-router-dom';
 import { MapPin, ArrowRight } from 'lucide-react';
-
-const mockProjects = [
-  {
-    slug: 'ambey-valley',
-    name: 'Ambey Valley',
-    location: 'Sector 17, Jagadhri',
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    type: 'Premium Residential Colony',
-    status: 'Ready to Move',
-  },
-  {
-    slug: 'green-park-estate',
-    name: 'Green Park Estate',
-    location: 'Model Town, Yamunanagar',
-    image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    type: 'Commercial & Residential',
-    status: 'Under Construction',
-  }
-];
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../api/client';
+import { API_ENDPOINTS, QUERY_KEYS } from '../api/endpoints';
+import { ProjectCardSkeleton } from '../components/Skeletons';
 
 export default function Projects() {
+  const { data: projects = [], isLoading } = useQuery({
+    queryKey: [QUERY_KEYS.PUBLIC_PROJECTS],
+    queryFn: async () => {
+      const response = await apiClient.get(API_ENDPOINTS.PROJECTS.LIST);
+      return response.data;
+    }
+  });
+
+  const getImage = (imageString: string) => {
+    try {
+      if (imageString && imageString !== '[]') {
+        const arr = JSON.parse(imageString);
+        if (arr.length > 0) return arr[0];
+      }
+    } catch (e) {}
+    return 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+  }
+
+  if (isLoading) {
+    return (
+      <div className="bg-slate-50 min-h-screen py-12 md:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-8">
+            {[...Array(4)].map((_, i) => <ProjectCardSkeleton key={i} />)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-slate-50 min-h-screen py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -32,11 +47,11 @@ export default function Projects() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {mockProjects.map((project) => (
+          {projects.map((project: any) => (
             <div key={project.slug} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group border border-slate-200">
               <div className="aspect-[16/9] relative overflow-hidden">
                 <img 
-                  src={project.image} 
+                  src={getImage(project.images)} 
                   alt={project.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -46,7 +61,7 @@ export default function Projects() {
               </div>
               <div className="p-8">
                 <div className="text-sm font-bold text-brand-tan tracking-wider uppercase mb-2">
-                  {project.type}
+                  {project.project_type}
                 </div>
                 <h3 className="text-3xl font-bold text-brand-dark mb-4 font-serif">{project.name}</h3>
                 <div className="flex items-center text-brand-gray mb-8">
@@ -65,6 +80,11 @@ export default function Projects() {
             </div>
           ))}
         </div>
+        {projects.length === 0 && (
+          <div className="text-center py-20 text-brand-gray">
+            No projects available at the moment.
+          </div>
+        )}
       </div>
     </div>
   );

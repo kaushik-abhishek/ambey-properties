@@ -1,31 +1,63 @@
 import { useParams, Link } from 'react-router-dom';
 import { MapPin, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../api/client';
+import { API_ENDPOINTS, QUERY_KEYS } from '../api/endpoints';
+import { ProjectDetailsSkeleton } from '../components/Skeletons';
 
 export default function ProjectDetails() {
   const { slug } = useParams();
+
+  const { data: project, isLoading } = useQuery({
+    queryKey: QUERY_KEYS.PROJECT_DETAIL(slug!),
+    queryFn: async () => {
+      const res = await apiClient.get(API_ENDPOINTS.PROJECTS.DETAIL(slug!));
+      return res.data;
+    }
+  });
+
+  if (isLoading) return <ProjectDetailsSkeleton />;
+
+  if (!project) {
+    return <div className="p-20 text-center text-brand-gray">Project not found.</div>;
+  }
+
+  const getImage = (imageString: string) => {
+    try {
+      if (imageString && imageString !== '[]') {
+        const arr = JSON.parse(imageString);
+        if (arr.length > 0) return arr[0];
+      }
+    } catch (e) {}
+    return 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80';
+  }
 
   return (
     <div className="bg-white min-h-screen pb-20">
       {/* Hero Image */}
       <div className="h-[40vh] md:h-[60vh] relative w-full">
         <img 
-          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
-          alt="Project Cover" 
+          src={getImage(project.images)} 
+          alt={project.name} 
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
         <div className="absolute bottom-0 left-0 w-full p-6 md:p-12">
           <div className="max-w-7xl mx-auto">
-            <Link to="/projects" className="inline-flex items-center text-white/80 hover:text-white mb-6 transition-colors">
-              <ArrowLeft size={20} className="mr-2" /> Back to Projects
-            </Link>
-            <div className="inline-block bg-brand-tan text-brand-dark px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4">
-              Premium Residential Colony
+            <div className="mb-6">
+              <Link to="/projects" className="inline-flex items-center text-white/80 hover:text-white transition-colors">
+                <ArrowLeft size={20} className="mr-2" /> Back to Projects
+              </Link>
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 font-serif">Ambey Valley {slug === 'ambey-valley' ? '' : `(${slug})`}</h1>
+            <div className="mb-4">
+              <div className="inline-block bg-brand-tan text-brand-dark px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                {project.project_type || 'Premium Residential Colony'}
+              </div>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 font-serif">{project.name}</h1>
             <div className="flex items-center text-white/90 text-lg">
               <MapPin size={20} className="mr-2" />
-              <span>Sector 17, Jagadhri</span>
+              <span>{project.location}</span>
             </div>
           </div>
         </div>
@@ -37,22 +69,25 @@ export default function ProjectDetails() {
           <div className="lg:col-span-2 space-y-12">
             <section>
               <h2 className="text-2xl font-bold text-brand-dark mb-4 font-serif">About the Project</h2>
-              <p className="text-brand-gray leading-relaxed text-lg">
-                Ambey Valley is a visionary residential development designed to offer a perfect blend of luxury, comfort, and nature. Located in the highly sought-after Sector 17 of Jagadhri, this colony features wide roads, lush green parks, and state-of-the-art infrastructure. Whether you are looking to build your dream home or make a high-return investment, Ambey Valley provides the ideal setting.
+              <p className="text-brand-gray leading-relaxed text-lg whitespace-pre-line">
+                {project.description || 'Details coming soon.'}
               </p>
             </section>
 
-            <section>
-              <h2 className="text-2xl font-bold text-brand-dark mb-6 font-serif">Key Facilities</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {['Gated Community', '24/7 Security', 'Wide Internal Roads (40ft)', 'Lush Green Parks', 'Underground Wiring', 'Proper Drainage System'].map(facility => (
-                  <div key={facility} className="flex items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                    <CheckCircle2 className="text-brand-tan mr-3" size={24} />
-                    <span className="font-semibold text-brand-dark">{facility}</span>
-                  </div>
-                ))}
+            {/* Key Facilities */}
+            {project.key_highlights && (
+              <div className="mb-12">
+                <h2 className="text-2xl font-bold text-brand-dark mb-6 font-serif">Key Facilities</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {project.key_highlights.split(',').map((facility: string, i: number) => (
+                    <div key={i} className="flex items-center gap-3 bg-brand-light p-4 rounded-xl">
+                      <CheckCircle2 size={20} className="text-brand-tan flex-shrink-0" />
+                      <span className="font-medium text-brand-dark/80">{facility.trim()}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </section>
+            )}
           </div>
 
           {/* Sidebar */}

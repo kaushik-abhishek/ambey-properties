@@ -25,6 +25,7 @@ export default function PublicLayout() {
             <Link to="/" className="text-sm font-semibold hover:text-brand-gray transition-colors">Home</Link>
             <Link to="/about" className="text-sm font-semibold hover:text-brand-gray transition-colors">About</Link>
             <Link to="/services" className="text-sm font-semibold hover:text-brand-gray transition-colors">Services</Link>
+            <Link to="/projects" className="text-sm font-semibold hover:text-brand-gray transition-colors">Projects</Link>
             <Link to="/properties" className="text-sm font-semibold hover:text-brand-gray transition-colors">Properties</Link>
             <Link to="/contact" className="text-sm font-semibold hover:text-brand-gray transition-colors">Contact</Link>
           </nav>
@@ -54,6 +55,7 @@ export default function PublicLayout() {
               <Link onClick={() => setIsMobileMenuOpen(false)} to="/" className="block px-3 py-2 text-base font-semibold text-brand-dark hover:bg-brand-tan rounded-md">Home</Link>
               <Link onClick={() => setIsMobileMenuOpen(false)} to="/about" className="block px-3 py-2 text-base font-semibold text-brand-dark hover:bg-brand-tan rounded-md">About</Link>
               <Link onClick={() => setIsMobileMenuOpen(false)} to="/services" className="block px-3 py-2 text-base font-semibold text-brand-dark hover:bg-brand-tan rounded-md">Services</Link>
+              <Link onClick={() => setIsMobileMenuOpen(false)} to="/projects" className="block px-3 py-2 text-base font-semibold text-brand-dark hover:bg-brand-tan rounded-md">Projects</Link>
               <Link onClick={() => setIsMobileMenuOpen(false)} to="/properties" className="block px-3 py-2 text-base font-semibold text-brand-dark hover:bg-brand-tan rounded-md">Properties</Link>
               <Link onClick={() => setIsMobileMenuOpen(false)} to="/contact" className="block px-3 py-2 text-base font-semibold text-brand-dark hover:bg-brand-tan rounded-md">Contact</Link>
               <div className="flex items-center gap-4 px-3 pt-4 border-t border-brand-tan">

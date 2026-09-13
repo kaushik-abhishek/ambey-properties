@@ -1,25 +1,43 @@
-import { useState } from 'react';
 import { Table, Button, Tag, Dropdown, Modal, message } from 'antd';
 import type { MenuProps } from 'antd';
 import { DeleteOutlined, MoreOutlined, CheckCircleOutlined, ClockCircleOutlined } from '@ant-design/icons';
-
-interface LeadType {
-  key: string;
-  id: string;
-  name: string;
-  phone: string;
-  email: string;
-  interest: string;
-  status: 'New' | 'Contacted' | 'Closed';
-  date: string;
-}
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../../api/client';
+import { API_ENDPOINTS, QUERY_KEYS } from '../../api/endpoints';
 
 export default function LeadsList() {
-  const [data, setData] = useState<LeadType[]>([
-    { key: '1', id: 'L-101', name: 'Rahul Sharma', phone: '+91 9876543210', email: 'rahul.s@example.com', interest: 'Modern 3BHK Kothi', status: 'New', date: '2023-11-01' },
-    { key: '2', id: 'L-102', name: 'Priya Verma', phone: '+91 8765432109', email: 'priya.v@example.com', interest: '120 Sq.Yd Residential Plot', status: 'Contacted', date: '2023-10-30' },
-    { key: '3', id: 'L-103', name: 'Amit Kumar', phone: '+91 7654321098', email: 'amit.k@example.com', interest: 'Commercial Shop Space', status: 'Closed', date: '2023-10-28' },
-  ]);
+  const queryClient = useQueryClient();
+
+  const { data: leads = [], isLoading } = useQuery({
+    queryKey: [QUERY_KEYS.ADMIN_LEADS],
+    queryFn: async () => {
+      const response = await apiClient.get(API_ENDPOINTS.LEADS.LIST);
+      return response.data;
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiClient.delete(API_ENDPOINTS.LEADS.DETAIL(id)),
+    onSuccess: () => {
+      message.success('Lead deleted successfully');
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_LEADS] });
+    },
+    onError: () => {
+      message.error('Failed to delete lead');
+    }
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: (data: { id: string, status: string }) =>
+      apiClient.put(API_ENDPOINTS.LEADS.DETAIL(data.id), { status: data.status }),
+    onSuccess: (_response, variables) => {
+      message.success(`Lead marked as ${variables.status}`);
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_LEADS] });
+    },
+    onError: () => {
+      message.error('Failed to update lead status');
+    }
+  });
 
   const handleDelete = (id: string) => {
     Modal.confirm({
@@ -28,18 +46,16 @@ export default function LeadsList() {
       okText: 'Delete',
       okType: 'danger',
       onOk() {
-        setData(prev => prev.filter(item => item.id !== id));
-        message.success('Lead deleted');
+        deleteMutation.mutate(id);
       },
     });
   };
 
-  const updateStatus = (id: string, status: 'New' | 'Contacted' | 'Closed') => {
-    setData(prev => prev.map(item => item.id === id ? { ...item, status } : item));
-    message.success(`Status updated to ${status}`);
+  const updateStatus = (id: string, status: string) => {
+    statusMutation.mutate({ id, status });
   };
 
-  const getActionMenu = (record: LeadType): MenuProps => ({
+  const getActionMenu = (record: any): MenuProps => ({
     items: [
       {
         key: 'contacted',
@@ -70,7 +86,7 @@ export default function LeadsList() {
     { title: 'Phone', dataIndex: 'phone', key: 'phone' },
     { title: 'Email', dataIndex: 'email', key: 'email' },
     { title: 'Interested In', dataIndex: 'interest', key: 'interest' },
-    { title: 'Date', dataIndex: 'date', key: 'date' },
+    { title: 'Date', dataIndex: 'created_at', key: 'created_at', render: (date: string) => new Date(date).toLocaleDateString() },
     { 
       title: 'Status', 
       dataIndex: 'status', 
@@ -83,7 +99,7 @@ export default function LeadsList() {
     { 
       title: 'Action', 
       key: 'action', 
-      render: (_: any, record: LeadType) => (
+      render: (_: any, record: any) => (
         <Dropdown menu={getActionMenu(record)} trigger={['click']}>
           <Button type="text" icon={<MoreOutlined />} />
         </Dropdown>
@@ -100,7 +116,7 @@ export default function LeadsList() {
         </div>
       </div>
       <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-        <Table columns={columns} dataSource={data} pagination={false} />
+        <Table columns={columns} dataSource={leads} rowKey="id" loading={isLoading} pagination={{ pageSize: 10 }} />
       </div>
     </div>
   );

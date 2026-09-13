@@ -1,6 +1,30 @@
 import { MapPin, Search, UserCircle, ClipboardCheck, Handshake, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../api/client';
+import { API_ENDPOINTS, QUERY_KEYS } from '../api/endpoints';
+import { Link } from 'react-router-dom';
+import { HomeFeaturedSkeleton } from '../components/Skeletons';
 
 export default function Home() {
+  const { data: properties = [], isLoading: propertiesLoading } = useQuery({
+    queryKey: [QUERY_KEYS.PUBLIC_PROPERTIES],
+    queryFn: async () => {
+      const response = await apiClient.get(API_ENDPOINTS.PROPERTIES.LIST);
+      return response.data;
+    }
+  });
+
+  const popularProperties = properties.slice(0, 3);
+
+  const getImage = (imageString: string) => {
+    try {
+      if (imageString && imageString !== '[]') {
+        const arr = JSON.parse(imageString);
+        if (arr.length > 0) return arr[0];
+      }
+    } catch (e) {}
+    return 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=800';
+  }
   return (
     <div className="flex flex-col flex-grow">
       {/* Hero Section */}
@@ -141,33 +165,40 @@ export default function Home() {
         </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white rounded-2xl p-4 shadow-sm border border-brand-tan/30 group w-full">
-              <div className="aspect-[4/3] rounded-xl overflow-hidden mb-5">
-                <img 
-                  src={`https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=800`} 
-                  alt="Property" 
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <div>
-                <div className="flex items-center gap-1 text-brand-gray text-xs mb-3 font-medium">
-                  <MapPin size={14} /> San Francisco, California
+          {propertiesLoading
+            ? [...Array(3)].map((_, i) => <HomeFeaturedSkeleton key={i} />)
+            : popularProperties.map((p: any) => (
+            <div key={p.slug} className="bg-white rounded-2xl p-4 shadow-sm border border-brand-tan/30 group w-full flex flex-col">
+              <Link to={`/properties/${p.slug}`} className="block flex-grow">
+                <div className="aspect-[4/3] rounded-xl overflow-hidden mb-5">
+                  <img 
+                    src={getImage(p.images)} 
+                    alt={p.title} 
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
-                <div className="flex flex-wrap gap-4 text-xs text-brand-gray mb-6">
-                  <span className="flex items-center gap-1">🛏 4 Rooms</span>
-                  <span className="flex items-center gap-1">🛁 2 Baths</span>
+                <div>
+                  <div className="flex items-center gap-1 text-brand-gray text-xs mb-3 font-medium truncate pr-4">
+                    <MapPin size={14} className="flex-shrink-0" /> <span className="truncate">{p.location}</span>
+                  </div>
+                  <h3 className="text-lg font-bold text-brand-dark mb-4 truncate">{p.title}</h3>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
+                    <button onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event('open-consultation-popup')); }} className="w-full sm:w-auto bg-brand-dark text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-brand-dark/90 transition-colors order-2 sm:order-1">
+                      Enquire
+                    </button>
+                    <div className="font-bold text-brand-dark text-lg order-1 sm:order-2">₹ {p.price ? p.price.toLocaleString() : '0'}</div>
+                  </div>
                 </div>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
-                  <button onClick={() => window.dispatchEvent(new Event('open-consultation-popup'))} className="w-full sm:w-auto bg-brand-dark text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-brand-dark/90 transition-colors order-2 sm:order-1">
-                    Enquire
-                  </button>
-                  <div className="font-bold text-brand-dark text-lg order-1 sm:order-2">$2,500,000</div>
-                </div>
-              </div>
+              </Link>
             </div>
           ))}
         </div>
+        
+        {!propertiesLoading && popularProperties.length === 0 && (
+          <div className="text-center py-12 text-brand-gray">
+            Check back soon! We are updating our premium property listings.
+          </div>
+        )}
       </section>
 
       {/* Testimonials */}

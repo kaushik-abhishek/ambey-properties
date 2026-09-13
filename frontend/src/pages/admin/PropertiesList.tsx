@@ -1,29 +1,42 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Table, Button, Tag, Dropdown, Modal, message } from 'antd';
 import type { MenuProps } from 'antd';
 import { EditOutlined, DeleteOutlined, MoreOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons';
-
-interface PropertyType {
-  key: string;
-  id: string;
-  title: string;
-  type: string;
-  price: string;
-  status: string;
-  isPublished: boolean;
-  dateAdded: string;
-}
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../../api/client';
+import { API_ENDPOINTS, QUERY_KEYS } from '../../api/endpoints';
 
 export default function PropertiesList() {
-  const [data, setData] = useState<PropertyType[]>([
-    { key: '1', id: '1', title: '120 Sq.Yd Residential Plot', type: 'Plot', price: '₹ 45.00 L', status: 'Available', isPublished: true, dateAdded: '2023-10-25' },
-    { key: '2', id: '2', title: 'Modern 3BHK Kothi', type: 'House', price: '₹ 1.20 Cr', status: 'Available', isPublished: true, dateAdded: '2023-10-26' },
-    { key: '3', id: '3', title: 'Commercial Shop Space', type: 'Commercial', price: '₹ 85.00 L', status: 'Available', isPublished: false, dateAdded: '2023-10-27' },
-    { key: '4', id: '4', title: '200 Sq.Yd Corner Plot', type: 'Plot', price: '₹ 95.00 L', status: 'Reserved', isPublished: true, dateAdded: '2023-10-28' },
-  ]);
+  const queryClient = useQueryClient();
 
-  const handleDelete = (id: string) => {
+  const { data: properties = [], isLoading } = useQuery({
+    queryKey: [QUERY_KEYS.ADMIN_PROPERTIES],
+    queryFn: async () => {
+      const response = await apiClient.get(API_ENDPOINTS.PROPERTIES.ADMIN_LIST);
+      return response.data;
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (slug: string) => apiClient.delete(API_ENDPOINTS.PROPERTIES.DETAIL(slug)),
+    onSuccess: () => {
+      message.success('Property deleted successfully');
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_PROPERTIES] });
+    },
+    onError: () => {
+      message.error('Failed to delete property');
+    }
+  });
+
+  const publishMutation = useMutation({
+    mutationFn: (data: { slug: string, is_published: boolean }) => apiClient.put(API_ENDPOINTS.PROPERTIES.DETAIL(data.slug), { is_published: data.is_published }),
+    onSuccess: (data) => {
+      message.success(`Property ${data.is_published ? 'published' : 'unpublished'}`);
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_PROPERTIES] });
+    }
+  });
+
+  const handleDelete = (slug: string) => {
     Modal.confirm({
       title: 'Are you sure you want to delete this property?',
       content: 'This action cannot be undone.',
@@ -31,47 +44,39 @@ export default function PropertiesList() {
       okType: 'danger',
       cancelText: 'Cancel',
       onOk() {
-        setData(prev => prev.filter(item => item.id !== id));
-        message.success('Property deleted successfully');
+        deleteMutation.mutate(slug);
       },
     });
   };
 
-  const togglePublish = (id: string) => {
-    setData(prev => prev.map(item => {
-      if (item.id === id) {
-        const newStatus = !item.isPublished;
-        message.success(`Property ${newStatus ? 'published' : 'unpublished'}`);
-        return { ...item, isPublished: newStatus };
-      }
-      return item;
-    }));
+  const togglePublish = (record: any) => {
+    publishMutation.mutate({ slug: record.slug, is_published: !record.is_published });
   };
 
-  const getActionMenu = (record: PropertyType): MenuProps => ({
+  const getActionMenu = (record: any): MenuProps => ({
     items: [
       {
         key: 'view',
         icon: <EyeOutlined />,
-        label: <Link to={`/properties/${record.id}`}>View on site</Link>,
+        label: <Link to={`/properties/${record.slug}`}>View on site</Link>,
       },
       {
         key: 'publish',
         icon: <EyeOutlined />,
-        label: record.isPublished ? 'Unpublish' : 'Publish',
-        onClick: () => togglePublish(record.id)
+        label: record.is_published ? 'Unpublish' : 'Publish',
+        onClick: () => togglePublish(record)
       },
       {
         key: 'edit',
         icon: <EditOutlined />,
-        label: <Link to={`/admin/properties/${record.id}/edit`}>Edit</Link>,
+        label: <Link to={`/admin/properties/${record.slug}/edit`}>Edit</Link>,
       },
       {
         key: 'delete',
         icon: <DeleteOutlined />,
         label: 'Delete',
         danger: true,
-        onClick: () => handleDelete(record.id)
+        onClick: () => handleDelete(record.slug)
       },
     ],
   });
@@ -81,21 +86,22 @@ export default function PropertiesList() {
       title: 'Title',
       dataIndex: 'title',
       key: 'title',
-      render: (text: string, record: PropertyType) => (
-        <Link to={`/admin/properties/${record.id}/edit`} className="font-medium text-[#0F172A] hover:text-[#C59D5F] transition-colors">
+      render: (text: string, record: any) => (
+        <Link to={`/admin/properties/${record.slug}/edit`} className="font-medium text-[#0F172A] hover:text-[#C59D5F] transition-colors">
           {text}
         </Link>
       ),
     },
     {
       title: 'Type',
-      dataIndex: 'type',
-      key: 'type',
+      dataIndex: 'property_type',
+      key: 'property_type',
     },
     {
       title: 'Price',
       dataIndex: 'price',
       key: 'price',
+      render: (price: number) => `₹ ${price ? price.toLocaleString() : '0'}`
     },
     {
       title: 'Status',
@@ -108,8 +114,8 @@ export default function PropertiesList() {
     },
     {
       title: 'Visibility',
-      dataIndex: 'isPublished',
-      key: 'isPublished',
+      dataIndex: 'is_published',
+      key: 'is_published',
       render: (isPublished: boolean) => (
         <Tag color={isPublished ? 'blue' : 'default'}>
           {isPublished ? 'Published' : 'Draft'}
@@ -118,13 +124,14 @@ export default function PropertiesList() {
     },
     {
       title: 'Date Added',
-      dataIndex: 'dateAdded',
-      key: 'dateAdded',
+      dataIndex: 'created_at',
+      key: 'created_at',
+      render: (date: string) => new Date(date).toLocaleDateString()
     },
     {
       title: 'Action',
       key: 'action',
-      render: (_: any, record: PropertyType) => (
+      render: (_: any, record: any) => (
         <Dropdown menu={getActionMenu(record)} trigger={['click']}>
           <Button type="text" icon={<MoreOutlined />} />
         </Dropdown>
@@ -149,7 +156,9 @@ export default function PropertiesList() {
       <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
         <Table 
           columns={columns} 
-          dataSource={data} 
+          dataSource={properties} 
+          rowKey="id"
+          loading={isLoading}
           pagination={{ pageSize: 10 }}
         />
       </div>
