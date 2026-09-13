@@ -13,6 +13,9 @@ export default function AdminLayout() {
     if (!auth) {
       navigate('/admin/login');
     }
+    
+    // Set dynamic tab title for Admin
+    document.title = "Admin Panel | Ambey Properties";
   }, [navigate]);
 
   const handleLogout = () => {

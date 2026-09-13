@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import ConsultationPopup from '../components/ConsultationPopup';
@@ -6,6 +6,10 @@ import Logo from '../components/Logo';
 
 export default function PublicLayout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.title = "Ambey Properties";
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col font-sans">
