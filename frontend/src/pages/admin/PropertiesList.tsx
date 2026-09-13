@@ -30,8 +30,8 @@ export default function PropertiesList() {
 
   const publishMutation = useMutation({
     mutationFn: (data: { slug: string, is_published: boolean }) => apiClient.put(API_ENDPOINTS.PROPERTIES.DETAIL(data.slug), { is_published: data.is_published }),
-    onSuccess: (data) => {
-      message.success(`Property ${data.is_published ? 'published' : 'unpublished'}`);
+    onSuccess: (_response, variables) => {
+      message.success(`Property ${variables.is_published ? 'published' : 'unpublished'}`);
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_PROPERTIES] });
     }
   });

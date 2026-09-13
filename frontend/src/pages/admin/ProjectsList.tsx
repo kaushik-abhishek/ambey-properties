@@ -30,8 +30,8 @@ export default function ProjectsList() {
 
   const publishMutation = useMutation({
     mutationFn: (data: { slug: string, is_published: boolean }) => apiClient.put(API_ENDPOINTS.PROJECTS.DETAIL(data.slug), { is_published: data.is_published }),
-    onSuccess: (data) => {
-      message.success(`Project ${data.is_published ? 'published' : 'unpublished'}`);
+    onSuccess: (_response, variables) => {
+      message.success(`Project ${variables.is_published ? 'published' : 'unpublished'}`);
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ADMIN_PROJECTS] });
     }
   });
