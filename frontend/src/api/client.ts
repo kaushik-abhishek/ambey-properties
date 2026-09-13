@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Base URL for the FastAPI backend (local dev)
-const API_URL = 'http://localhost:8000/api';
+// In production (Vercel), set VITE_API_URL to your deployed backend URL.
+// In local development it falls back to localhost.
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000') + '/api';
 
 export const apiClient = axios.create({
   baseURL: API_URL,
