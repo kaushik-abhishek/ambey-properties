@@ -1,6 +1,9 @@
 import { Building2, Map, Users, Eye } from 'lucide-react';
-
+import {useLocation} from "react-router-dom";
 export default function AdminDashboard() {
+  const location = useLocation();
+  
+  const cameFromOtherPage = location.state?.fromPage === true;
   const stats = [
     { name: 'Total Properties', value: '124', icon: Building2, change: '+12%', changeType: 'positive' },
     { name: 'Active Projects', value: '8', icon: Map, change: '+2', changeType: 'positive' },
@@ -12,7 +15,8 @@ export default function AdminDashboard() {
     <div className="max-w-7xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
-        <p className="text-sm text-slate-500 mt-1">Welcome back to Ambey Properties admin panel.</p>
+        <p className="text-sm text-slate-500 mt-1">
+  {cameFromOtherPage? 'Welcome back to Ambey Properties admin panel.': 'Welcome to Ambey Properties admin panel.'}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

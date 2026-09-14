@@ -55,6 +55,7 @@ export default function AdminLayout() {
               <Link
                 key={item.name}
                 to={item.path}
+                state={item.name === 'Dashboard' ? { fromPage: true } : undefined}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                   isActive 
                     ? 'bg-brand-dark text-white' 
